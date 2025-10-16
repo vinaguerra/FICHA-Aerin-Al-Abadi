@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vinícius Guerra // Aerin Cavaleiro Jedi</title>
+    <style>
+        /* ================================================= */
+        /* === ESTILOS GERAIS E LAYOUT BASE (MOBILE FIRST) === */
+        /* ================================================= */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 10px;
+            background-color: #f4f4f9;
+            color: #333;
+            transition: background-color 0.3s, color 0.3s; /* Adicionado para Transição Suave */
+        }
+        .container {
+            width: 100%;
+            margin: auto;
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 0;
+            box-shadow: none;
+            box-sizing: border-box;
+            transition: background-color 0.3s, box-shadow 0.3s; /* Adicionado para Transição Suave */
+        }
+        h1 {
+            text-align: center;
+            color: #4a4a68;
+            border-bottom: 3px solid #6c757d;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        /* COR DE DESTAQUE DO NOME (Originalmente inline, movido para cá para permitir Dark Mode) */
+        .char-name-color {
+            color: #D41367;
+            transition: color 0.3s;
+        }
+        h2 {
+            color: #6c757d;
+            border-bottom: 2px solid #ccc;
+            padding-bottom: 5px;
+            margin-top: 25px;
+            font-size: 1.2em;
+        }
+        h3 {
+            color: #333;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-size: 1em;
+        }
+
+        /* ================================================= */
+        /* === ESTILOS PARA ATRIBUTOS PRINCIPAIS (GRID) === */
+        /* ================================================= */
+        .stats-grid {
+            display: grid;
+            /* Em mobile, usa 3 colunas para manter os blocos maiores */
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .stat-block {
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            padding: 8px 3px;
+            border-radius: 6px;
+            transition: background-color 0.3s, border-color 0.3s; /* Adicionado para Transição Suave */
+        }
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            margin: 3px 0 0 0;
+            transition: color 0.3s; /* Adicionado para Transição Suave */
+        }
+        .stat-mod {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #28a745;
+            margin-bottom: 3px;
+        }
+        .stat-label {
+            font-size: 0.7em;
+            text-transform: uppercase;
+            color: #6c757d;
+            transition: color 0.3s; /* Adicionado para Transição Suave */
+        }
+
+        /* ================================================= */
+        /* === ESTILOS PARA OUTRAS ESTATÍSTICAS / SALVAGUARDAS === */
+        /* ================================================= */
+        .other-stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            padding: 10px 5px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            transition: background-color 0.3s; /* Adicionado para Transição Suave */
+        }
+        .other-stat-item {
+            text-align: center;
+            padding: 5px;
+            /* Em mobile, ocupa cerca de metade ou um terço da largura */
+            width: calc(50% - 10px); 
+            min-width: 100px;
+        }
+        .other-stat-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #007bff;
+            word-break: break-word;
+            transition: color 0.3s; /* Adicionado para Transição Suave */
+        }
+        .other-stat-label {
+            font-size: 0.8em;
+            color: #6c757d;
+            transition: color 0.3s; /* Adicionado para Transição Suave */
+        }
+
+        /* ================================================= */
+        /* === ESTILOS ESPECÍFICOS PARA GRID DE 6 COLUNAS (PERÍCIAS) === */
+        /* ================================================= */
+        
+        /* Garante que o contêiner envolva os itens */
+        .other-stats.skills-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            padding: 10px 5px; /* Ajustado para ser igual ao .other-stats normal */
+            margin-bottom: 20px;
+        }
+
+        .other-stats.skills-grid .other-stat-item {
+            box-sizing: border-box; 
+            
+            /* Configuração para 6 colunas */
+            flex-grow: 1;
+            flex-basis: 16%; 
+            
+            /* Padding e margin para a grid de skills */
+            padding: 10px; 
+            margin: 0;
+            
+            text-align: center;
+        }
+
+        /* ================================================= */
+        /* === ESTILOS PARA O ACORDEÃO E CONTEÚDO === */
+        /* ================================================= */
+        .accordion summary {
+            padding: 12px;
+            font-size: 1em;
+            background-color: #6c757d;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            outline: none;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: background-color 0.2s;
+        }
+        .accordion summary:hover {
+            background-color: #5a6268;
+        }
+        .accordion details[open] summary {
+            background-color: #4a4a68;
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+        .accordion-content {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-bottom-left-radius: 5px;
+            border-bottom-right-radius: 5px;
+            background-color: #fff;
+            line-height: 1.6;
+            transition: background-color 0.3s, border-color 0.3s; /* Adicionado para Transição Suave */
+        }
+        .traits-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        .trait-box {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+            transition: background-color 0.3s, border-color 0.3s; /* Adicionado para Transição Suave */
+        }
+        .trait-label {
+            font-weight: bold;
+            color: #4a4a68;
+            display: block;
+            margin-bottom: 5px;
+            transition: color 0.3s; /* Adicionado para Transição Suave */
+        }
+        .ability-list {
+            list-style: none;
+            padding: 0;
+        }
+        .ability-list li {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #eee;
+            transition: border-color 0.3s; /* Adicionado para Transição Suave */
+        }
+        .ability-list li:last-child {
+            border-bottom: none;
+        }
+        .ability-title {
+            font-weight: bold;
+            color: #007bff;
+            display: block;
+            margin-bottom: 3px;
+            transition: color 0.3s; /* Adicionado para Transição Suave */
+        }
+        .ability-details {
+            padding-left: 5px;
+        }
+
+
+        /* ================================================= */
+        /* === ESTILOS DO BOTÃO DE TEMA ESCURO E O TEMA EM SI === */
+        /* ================================================= */
+        
+        /* Estilo do Botão Flutuante */
+        #darkModeToggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #4a4a68;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            line-height: 1;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        /* Estilos do TEMA ESCURO (Classe ativada no body pelo JavaScript) */
+        body.dark-mode {
+            background-color: #1a1a2e; /* Fundo Escuro */
+            color: #e0e0e0; /* Texto Claro */
+        }
+        .dark-mode .container {
+            background-color: #2c2c44; /* Fundo do Conteúdo Escuro */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+        .dark-mode h1 {
+            color: #8c8cd9; /* Cor de Destaque para H1 no Dark Mode */
+            border-bottom-color: #4a4a68;
+        }
+        .dark-mode .char-name-color {
+            color: #ffb7c5; /* Cor de Destaque para o nome no Dark Mode */
+        }
+        .dark-mode h2 {
+            color: #b0b0d0; /* Cor de Destaque para H2 no Dark Mode */
+            border-bottom-color: #555;
+        }
+        .dark-mode h3 {
+            color: #e0e0e0;
+        }
+        .dark-mode .stat-block {
+            background-color: #3c3c5e;
+            border-color: #555;
+        }
+        .dark-mode .stat-value {
+            color: #fff;
+        }
+        .dark-mode .stat-label, 
+        .dark-mode .other-stat-label {
+            color: #a0a0b8;
+        }
+        .dark-mode .other-stats {
+            background-color: #35354f;
+        }
+        .dark-mode .other-stat-value {
+             color: #79a6fe; /* Cor de destaque para números de proficiência/CA no Dark Mode */
+        }
+        .dark-mode .accordion summary {
+            background-color: #4a4a68;
+        }
+        .dark-mode .accordion details[open] summary {
+            background-color: #3c3c5e;
+        }
+        .dark-mode .accordion-content {
+            background-color: #2c2c44;
+            border-color: #555;
+        }
+        .dark-mode .accordion-content p {
+            color: #e0e0e0; /* Garante que o texto da história fique claro */
+        }
+        .dark-mode .trait-box {
+            background-color: #35354f;
+            border-color: #555;
+        }
+        .dark-mode .trait-label {
+            color: #8c8cd9;
+        }
+        .dark-mode .ability-title {
+            color: #79a6fe;
+        }
+        .dark-mode .ability-list li {
+            border-bottom: 1px dashed #4a4a68; /* Linha tracejada mais clara no Dark Mode */
+        }
+
+
+        /* ================================================= */
+        /* === MEDIA QUERY PARA DESKTOP (Telões maiores) === */
+        /* ================================================= */
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            .container {
+                max-width: 900px;
+                padding: 20px;
+                border-radius: 10px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            }
+            /* Dark Mode para desktop */
+            .dark-mode .container {
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            }
+            h1 {
+                font-size: 2em;
+            }
+            h2 {
+                font-size: 1.5em;
+            }
+            
+            /* Em desktop, volta para 6 colunas */
+            .stats-grid {
+                grid-template-columns: repeat(6, 1fr);
+                gap: 15px;
+            }
+            .stat-value {
+                font-size: 1.8em;
+            }
+            .stat-mod {
+                font-size: 1.2em;
+            }
+            
+            /* Ajusta as outras estatísticas para caberem lado a lado */
+            .other-stat-item {
+                width: auto;
+                min-width: 120px;
+                padding: 10px;
+            }
+            .other-stat-value {
+                font-size: 1.5em;
+            }
+            
+            /* Em desktop, volta para 2 colunas */
+            .traits-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+            }
+            
+            .ability-details {
+                padding-left: 10px;
+            }
+
+            /* Garante que as perícias permaneçam em 6 colunas mesmo em desktop */
+            .other-stats.skills-grid .other-stat-item {
+                width: 16%;
+                min-width: 0; /* Remove o min-width para permitir 6 colunas */
+            }
+            
+        }
+        
+    </style>
+</head>
+<body>
+    <button id="darkModeToggle" aria-label="Alternar Tema Escuro">🌙</button>
+
+    <div class="container">
+        <h1><span class="char-name-color">Aerin Al'Abadi <span></h1>
+                      <div style="text-align: center;">
+<p> Raça: Alto Elfo &nbsp; // &nbsp; Classe: Guerreiro &nbsp; // &nbsp; Subclasse: PSI &nbsp; // &nbsp; NV. 9 &nbsp; // &nbsp; BackGround: Nobre</p>
+          </div>
+        <h2>Atributos Principais</h2>
+        <div class="stats-grid">
+            <div class="stat-block">
+                <div class="stat-mod">+6</div>
+                <div class="stat-value">22</div>
+                <div class="stat-label">Força</div>
+            </div>
+            <div class="stat-block">
+                <div class="stat-mod">+5</div>
+                <div class="stat-value">20</div>
+                <div class="stat-label">Destreza</div>
+            </div>
+            <div class="stat-block">
+                <div class="stat-mod">+3</div>
+                <div class="stat-value">16</div>
+                <div class="stat-label">Constituição</div>
+            </div>
+            <div class="stat-block">
+                <div class="stat-mod">+5</div>
+                <div class="stat-value">20</div>
+                <div class="stat-label">Inteligência</div>
+            </div>
+            <div class="stat-block">
+                <div class="stat-mod">+3</div>
+                <div class="stat-value">16</div>
+                <div class="stat-label">Sabedoria</div>
+            </div>
+            <div class="stat-block">
+                <div class="stat-mod">+3</div>
+                <div class="stat-value">16</div>
+                <div class="stat-label">Carisma</div>
+            </div>
+        </div>
+
+        <h2>TESTES DE RESISTÊNCIA</h2>
+        <div class="other-stats">
+            
+            <div class="other-stat-item">
+                <div class="other-stat-value"><span style="color: #007bff;">&#9733;</span> +9</div> 
+                <div class="other-stat-label">Força</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value">+5</div>
+                <div class="other-stat-label">Destreza</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value"><span style="color: #007bff;">&#9733;</span> +6</div> 
+                <div class="other-stat-label">Constituição</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value">+5</div>
+                <div class="other-stat-label">Inteligência</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value">+3</div>
+                <div class="other-stat-label">Sabedoria</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value">+3</div>
+                <div class="other-stat-label">Carisma</div>
+            </div>
+        </div>
+
+
+        <h2>PERÍCIAS</h2>
+        <div class="other-stats skills-grid">
+            
+            <div class="other-stat-item">
+                <div class="other-stat-value">+5</div>
+                <div class="other-stat-label">Acrobacia (Des)</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value">+3</div>
+                <div class="other-stat-label">Adestrar Animais (Sab)</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value">+5</div>
+                <div class="other-stat-label">Arcanismo (Int)</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value"><span style="color: #007bff;">&#9733;</span> +9</div>
+                <div class="other-stat-label">Atletismo (For)</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value">+3</div>
+                <div class="other-stat-label">Enganação (Car)</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value"><span style="color: #007bff;">&#9733;</span> +8</div>
+                <div class="other-stat-label">História (Int)</div>
+            </div>
+            
+            <div class="other-stat-item">
+                <div class="other-stat-value"><span style="color: #007bff;">&#9733;</span> +6</div>
+                <div class="other-stat-label">Intuição (Sab)</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value">+3</div>
+                <div class="other-stat-label">Intimidação (Car)</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value">+5</div>
+                <div class="other-stat-label">Investigação (Int)</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value">+3</div>
+                <div class="other-stat-label">Medicina (Sab)</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value">+5</div>
+                <div class="other-stat-label">Natureza (Int)</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value"><span style="color: #007bff;">&#9733;</span> +6</div>
+                <div class="other-stat-label">Percepção (Sab)</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value">+3</div>
+                <div class="other-stat-label">Atuação (Car)</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value"><span style="color: #007bff;">&#9733;</span> +6</div>
+                <div class="other-stat-label">Persuasão (Car)</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value">+5</div>
+                <div class="other-stat-label">Religião (Int)</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value">+5</div>
+                <div class="other-stat-label">Prestidigitação (Des)</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value">+5</div>
+                <div class="other-stat-label">Furtividade (Des)</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value">+3</div>
+                <div class="other-stat-label">Sobrevivência (Sab)</div>
+            </div>
+            
+        </div>
+        
+        <h2>Estatísticas de Combate </h2>
+        <div class="other-stats">
+            <div class="other-stat-item">
+                <div class="other-stat-value"><span style="color: RED;">100</span></div>
+                <div class="other-stat-label">HP</div>
+            </div>
+
+            <div class="other-stat-item">
+                <div class="other-stat-value">19 (22)</div>
+                <div class="other-stat-label">CA (Duelista Defensivo)</div>
+            </div>
+            <div class="other-stat-item">
+                <div class="other-stat-value">+3</div>
+                <div class="other-stat-label">Proficiência</div>
+            </div>
+            <div class="other-stat-item">
+                <div class="other-stat-value">+5</div>
+                <div class="other-stat-label">Iniciativa</div>
+            </div>
+            <div class="other-stat-item">
+                <div class="other-stat-value">12m</div>
+                <div class="other-stat-label">Deslocamento</div>
+            </div>
+            <div class="other-stat-item" style="width: 100%;"> 
+                <div class="other-stat-value">Comum, Élfico, Anão, Celestial</div>
+                <div class="other-stat-label">Idiomas</div>
+            </div>
+        </div>
+
+
+        <h2>História</h2>
+        <div class="accordion">
+    <details>
+        <summary>1. História</summary>
+        <div class="accordion-content">
+                        <div class="accordion sub-history">
+                <details>
+                    <summary>1.1. A Linhagem Al'Abadi</summary>
+                    <div class="accordion-content">
+                        <p>O nome de seu pai, Eder Al'Abadi, ecoa através dos reinos como o de uma lenda viva, um titã da erudição mágica. Ele não é meramente um estudioso de renome; é universalmente aclamado em muitos reinos civilizados como um dos, senão o maior mago de sua geração. Sua reputação transcende fronteiras, um testemunho inegável do poder e da profundidade de seu domínio arcano. De fato, a linhagem Al'Abadi se tornou sinônimo de excelência mental e um domínio inquestionável sobre as artes arcanas.
+Desde o berço, o jovem Aerin Al'Abadi foi incessantemente instigado a seguir os passos monumentais do patriarca. Sua infância foi uma imersão constante, cercada por pesados tomos envoltos em couro e frágeis pergaminhos antigos, o legado de séculos de conhecimento arcano. Embora sua mente fosse um terreno excepcionalmente fértil para o cultivo da alta magia, capaz de assimilar os mais complexos feitiços, o espírito de Aerin ansiava por algo mais do que o etéreo e o intelectual. Havia nele uma inquietude, uma energia irreprimível que o impelia na direção de algo mais tangível, mais selvagem e, paradoxalmente, com uma elegância física que os estudos místicos não podiam oferecer.
+Essa vivacidade juvenil, próxima à hiperatividade, manifestava-se em uma agitação constante. Antes de Aerin canalizar essa energia para a disciplina das artes marciais, seu comportamento agitado e a necessidade de movimento constante eram notados por todos. Não era raro vê-lo, junto a amigos e primos, 'piruletando' — correndo e girando com entusiasmo descuidado pelos vastos e luxuosos jardins e salões da mansão. Foi essa característica marcante que lhe rendeu um apelido entre os nobres e os servos da casa: "Pirula". O apelido era tão singular e pegou tão rápido que, em certos círculos, tornou-se até um pouco mais conhecido do que seu nome de batismo, um eco lúdico e despretensioso em contraste com o peso solene da linhagem Al'Abadi.
+</p>
+                    </div>
+                </details>
+
+                <details>
+                    <summary>1.2.O Chamado da Fera</summary>
+                    <div class="accordion-content">
+                        <p>Enquanto outros nobres de sua casta gravitavam em torno dos sussurros etéreos dos feitiços e das intrincadas danças das ilusões, Aerin, com uma rejeição quase instintiva ao caminho pré-traçado, lançou-se nos dojos austeros e nos campos de treinamento mais inclementes. Seu mentor neste novo caminho foi Faruk, uma figura que personificava a excelência em uma esfera totalmente distinta. Faruk era um mestre de armas e disciplina física cuja reputação e perícia eram consideradas de um patamar equivalente ao do mago Eder, mas dentro de uma casta distinta, provando que a grandeza não se confinava apenas ao arcano.
+A agilidade incisiva e a capacidade de processamento rápido da mente de um mago de alta linhagem se manifestaram agora na destreza física vertiginosa de um mestre marcial. Aerin não apenas treinou no Combate Corporal; ele devorou a disciplina das lâminas, buscando uma perfeição quase religiosa no manejo do aço. Seu corpo, antes simplesmente inquieto, se metamorfoseou em uma máquina finamente calibrada, uma arma de precisão, que representava a antítese elegante e viva à pesada e cerimonial capa arcana que o destino familiar esperava que ele vestisse.
+Mas, além do Clangor do aço, uma das paixões mais profundas de Aerin jazia em um domínio de estudo visto pelos puristas arcanos como mera excentricidade ou passatempo infrutífero: a Paleontologia Arcanista. Seu objetivo transcendia a simples cronologia histórica de humanos ou elfos; ele ansiava por desvendar os segredos criptografados dos Grandes Predadores do Passado — não meras feras extintas, mas monstros colossais e primordialmente místicos, verdadeiros vetores de poder que pisaram neste solo muito antes do surgimento de qualquer civilização conhecida. Anos incontáveis foram investidos em perigosas expedições a jazidas fósseis remotas e nas profundezas de criptas elementais lacradas, dedicando-se a catalogar ossadas petrificadas e, acima de tudo, a buscar a própria essência bruta da vida selvagem ancestral. Aerin não se contentava em entender como elas respiravam ou caçaram; ele perseguia ativamente o eco de poder residual, a memória mágica que essas criaturas deixaram gravada na própria teia da realidade.
+.</p>
+                    </div>
+                </details>
+
+                <details>
+                    <summary>1.3. O Despertar da Força</summary>
+                    <div class="accordion-content">
+                        <p>Apesar de seu corpo ser o templo esculpido das artes marciais, Aerin nunca conseguiu, nem verdadeiramente desejou, fugir da corrente indomável de poder arcano que pulsava em suas veias. Ele sentia a magia — uma afinidade inata, quase um segundo batimento cardíaco —, mas a rejeição em ser apenas "mais um mago", uma sombra da glória paterna, era visceral.
+Sua epifania, o momento decisivo de sua jornada, ocorreu durante uma de suas lendárias e solitárias incursões de pesquisa. Imerso nas profundezas labirínticas da Grande Biblioteca Élfica — um santuário de saber que, ironicamente, o fazia sentir-se mais em casa do que o seu próprio solar —, Aerin deparou-se com um conjunto de manuscritos tão antigos que o pergaminho parecia ter uma respiração própria. Eles não tratavam de feitiços comuns; eles descreviam uma disciplina esquecida, conhecida apenas nas lendas como a Arte da Lâmina-Mental.
+Esta não era uma magia de projétil, explosão ou evocação espetacular, mas sim a sinergia perfeita e brutal entre a destreza mortal das lâminas e o poder mental bruto e latente dos Al'Abadi. Aerin, então, começou a canalizar seu vasto poder arcano — o mesmo que seu pai esperava ver transformado em grandes feitiços —, mas com um propósito totalmente diferente: forjar sua mente em uma fonte de poder psíquico.
+As habilidades de Aerin transcendem o mero combate. Ele havia despertado um manancial de energia psíquica dentro de si, uma força interior que lhe permitia manipular o campo ao seu redor. Ele podia, com um foco de sua vontade, mover um objetos ou até mesmo um aliado próximo, empurrando-os ou puxando-os pelo campo de batalha com um mero aceno de mão, como se o ar fosse maleável. No calor do combate, essa força psíquica manifestava-se de maneira ainda mais dinâmica ele podia, em um instante materializar, criar um escudo momentâneo de força pura ao redor de si mesmo ou de um companheiro, desviando a força de um golpe ou explosão e reduzindo o dano recebido. Suas lâminas eram apenas o vetor com o impacto, Aerin infundia sua arma com pura energia de força psíquica, fazendo com que o corte de aço fosse seguido por um golpe mental que causava dano adicional e contundente ao alvo. As lâminas de Aerin tornaram-se extensões de sua própria vontade. Sua mente, agora um foco de energia, abriu-se para o tecido sutil que permeia todas as coisas. Ele não via apenas seus inimigos; ele percebia a onda de energia que os guiava. A partir desse ponto de virada, Aerin Al'Abadi, o Pirula, transcendia qualquer rótulo anterior. Ele não era mais apenas um nobre excêntrico, um estudioso apaixonado, um artista marcial habilidoso ou um mago frustrado. Ele se tornou o primeiro em séculos, o mestre ressuscitado da Lâmina-Mental. Um erudito das feras ancestrais que, ao invés de usar o poder de sua linhagem como um cajado, forjou-o em algo radicalmente novo: uma arma híbrida de mente e aço. Ele estava finalmente pronto para escrever sua própria lenda, desvendando os segredos de eras perdidas com a mesma intensidade com que desafiava o presente, empunhando uma lâmina de intenção absolutamente inabalável.
+</p>
+                    </div>
+                </details>
+
+                <details>
+                    <summary>1.4. Esqueleto Dourado</summary>
+                    <div class="accordion-content">
+                        <p>certo de suas habilidades Aerin sentiu-se pronto para aplicar sua teoria das bestas ancestrais na prática, buscando um conhecimento que sequer os grandes mestres arcanos possuíam. Suas primeiras jornadas o levaram a contratar um pequeno e experiente grupo de aventureiros. O objetivo inicial era audacioso: localizar e recuperar o esqueleto perdido de um Dragão ancestral, uma criatura de poder primordial que, segundo os mitos, havia desaparecido séculos atrás.                         A busca consumiu meses de expedições rigorosas, repletas de perigos e revelações. Foi nesse período que Aerin forjou um laço de amizade genuína com um dos integrantes mais enigmáticos do grupo, conhecido apenas como "V" – um apelido ou nome real, Aerin até hoje não sabe. Enquanto V oferecia a expertise de um sobrevivente, Aerin provava o valor de sua mente e aço.
+Finalmente, após um esforço hercúleo, Aerin conseguiu o que nenhum estudioso jamais fizera: reunir todas as partes fragmentadas do colosso draconiano. Sua intenção era puramente acadêmica, desejava apenas montar a estrutura óssea para catalogação e pesquisa. Contudo, no momento exato em que os ossos foram realocados e a forma completa do dragão foi restaurada, um ritual inconsciente ocorreu, a canalização desimpedida de sua energia psíquica e a profunda ressonância com a Paleontologia Arcanista.
+O poder latente e a mente residual do Dragão Dourado Ancestral não se dissiparam; eles se fundiram com a consciência e o vasto manancial psíquico de Aerin. Esta fusão quebrou os limites do que era fisicamente possível para um mortal. Sua Força transcende o pináculo da capacidade humana, permitindo-lhe exercer uma potência draconianamente superior; sua Destreza atingiu o ápice da perfeição, dotando-o de uma agilidade instintiva e inigualável. Ele não apenas absorveu o poder do dragão; ele se tornou, em parte, seu herdeiro, manifestando habilidades extraordinárias que refletiam a ferocidade e a resiliência dracônica. Aerin pode, a qualquer momento, desferir um golpe de força devastadora contra um único alvo, canalizando uma descarga de energia pura equivalente à sua própria capacidade defensiva máxima. No entanto, o custo dessa explosão de poder é a vulnerabilidade total durante um certo tempo, Aerin deve desativar suas defesas instintivas, tornando-se um alvo fácil para qualquer ataque que não seja explicitamente interceptado por seus aliados. Esta habilidade pode ser usada um número limitado de vezes por descanso. A vontade dracônica que agora habita Aerin permite-lhe quebrar as barreiras da distância com um impulso mental, Aerin é capaz de ignorar seu limite de movimentação e cruzar o campo de batalha em um relâmpago, indo em direção a qualquer inimigo em sua linha de visão. É um salto de intenção pura, alimentado pela mesma força psíquica que ele usa para mover objetos. Esta habilidade reflete a velocidade predadora do dragão e também pode ser utilizada um número limitado de vezes por descanso.
+A fusão com o dragão elevou Aerin a um novo patamar de poder. Ele agora não só maneja a lâmina e a mente como o mestre da Lâmina-Mental, mas também carrega o impulso primitivo e o poder bruto de uma criatura que moldou as eras. Sua jornada, que começou na sombra de seu pai, estava finalmente se transformando em uma lenda própria, indomável..</p>
+                    </div>
+                </details>
+
+                <details>
+                    <summary>1.5.O Sangue do Dragão Negro</summary>
+                    <div class="accordion-content">
+                        <p>Aerin e seus aliados, incluindo o enigmático "V", encontraram-se em um prestigiado leilão de relíquias arcanas, um evento que atraía a nata da nobreza e do poder – incluindo, notavelmente, seu pai, Eder Al'Abadi. O centro das atenções era uma antiga espada de lâminas negras, cuja forja parecia absorver a luz ambiente. Durante o fervor das disputas, uma série de incidentes, talvez orquestrados ou talvez meros acidentes, despertou um instinto primordial no guerreiro. O poder do Dragão Dourado, reagindo à ameaça iminente da relíquia ou dos presentes, irrompeu. Aerin foi consumido por um surto de fúria e poder incontrolável, perdendo totalmente a consciência.
+Quando Aerin finalmente despertou, dias ou talvez semanas depois, ele estava a bordo de um navio desconhecido, e a espada de lâminas negras jazia ao seu lado. Foi então que a terrível verdade se manifestou: imbuído no aço daquela arma estava o espírito do irmão do Dragão Dourado – um Dragão Negro, uma entidade tão poderosa e antiga quanto o Dourado.
+O que Aerin não havia compreendido de imediato era que o Dragão Dourado, seu aliado, havia tomado o controle de seu corpo durante o leilão para executar o resgate de seu irmão encarcerado. Agora, o Dragão Negro também estava vinculado à mente de Aerin, compartilhando o mesmo espaço psíquico. Aerin agora ouvia vozes distintas e ancestrais em sua mente e, em momentos de meditação profunda, conseguia visualizar as formas etéreas e colossais dos dois dragões, o Dourado e o Negro. Com o tempo e intenso foco, Aerin conseguiu não apenas resistir à influência destrutiva, mas também dominar as técnicas que o poder Negro lhe concedia. Aerin pode, no calor do combate, misturar-se momentaneamente com a escuridão, forçando o próprio tempo a esquecer seu último ato, podendo caso falhe tentar novamente um ataque, mas para os outros, é como se Aerin nunca tivesse errado. É uma manobra sombria de evasão, que permite a ele reescrever o tempo. Esta habilidade, que invoca a natureza fugidia das sombras, é limitada. O Dragão Negro, apesar de sua natureza egocêntrica, concedeu a Aerin a capacidade de projetar seu poder para o exterior. Com um esforço de vontade, Aerin pode escolher um aliado próximo e emprestar a ele, por um único turno, uma das habilidades ativas de sua Lâmina-Mental (seja a Defesa Telecinética, o Ataque da Intenção ou até o Avanço do Dragão Dourado). É um presente sombrio que aumenta o potencial tático do seu grupo. Esta habilidade, que compartilha o poder do Dragão Negro, também é limitada.
+Aerin Al'Abadi agora é um campo de batalha psíquico ambulante, o hospedeiro de duas lendas dracônicas. Ele deve constantemente equilibrar a luz do Dragão Dourado, que o aprimora, e a sombra do Dragão Negro, que o torna imprevisível e perigoso, elevando-o a um ser de poder e destino que transcende completamente a sombra de seu pai.
+.</p>
+                    </div>
+                </details>
+
+                <details>
+                    <summary>1.6. A Lâmina de Luz</summary>
+                    <div class="accordion-content">
+                        <p>Em meio a uma sucessão vertiginosa de eventos e perigos que se acumularam em um curto espaço de tempo, Aerin se aliou um novo grupo  em uma exploração arriscada a uma masmorra, com a presença constante e desejável, silenciosa de "V" como seu fiel amigo. Foi nas profundezas daquele labirinto que Aerin fez uma descoberta singular, uma arma de propriedades.
+A arma era, inicialmente, apenas o punho de uma espada, feito de um material metálico. Contudo, ao ser acionada com um clique sutil, uma lâmina de luz pura e ofuscante irrompe da empunhadura. A luz parecia uma manifestação concentrada de energia, sólida e capaz de cortar com um calor intenso.
+Até aquele momento, Aerin sempre se dedicou a um estilo de luta que refletia sua linhagem nobre e sua precisão mental. Ele era mestre no manejo da lâmina única, adotando uma forma de combate refinada, especializada em duelos elegantes, precisos e controlados. Seu estilo e letal de estocadas cirúrgicas e defesas impecáveis, focado em minar o adversário com a eficiência fria de um esgrimista de elite, antes de desferir o golpe final com a força sobre-humana recém-adquirida.
+Agora, confrontado com a lâmina de luz — uma arma que exigia um novo equilíbrio e um novo tipo de intenção —, e com a pressão constante da dualidade entre o Dragão Dourado e o Dragão Negro em sua mente, Aerin percebeu que seu caminho pode tracar o do duelo com duas armas  A lâmina de luz e a espada negra (agora temperada com a escuridão do Dragão Negro) exigiam que ele abandonasse a perfeição única e abraçasse a dança caótica de duas forças opostas. Seu novo desafio era forjar um estilo onde a graça precisa de seu passado se fundisse com a poderosa instabilidade do seu presente dracônico.</p>
+                    </div>
+                </details>
+
+                <details>
+                    <summary>1.7.  A Arte dos Dragões Gêmeos</summary>
+                    <div class="accordion-content">
+                        <p>Aerin carregava o fardo e o poder da dualidade, mas seu intelecto – levado ao ápice– buscava a ordem no caos. Durante uma sessão de meditação mais profunda do que o habitual, onde as silhuetas do Dragão Dourado e do Dragão Negro se digladiavam em seu éter mental, Aerin sentiu uma terceira presença se manifestar. Não era arcana nem dracônica, mas sim a manifestação pura de uma vontade marcial antiga, a essência de um antigo Mestre Kirak Infil'a usuario do estilo  Jar'Kai.
+Essa consciência, mais antiga que a história e puramente dedicada à maestria da lâmina dual, não ensinou a Aerin meros golpes; ensinou-o a subjugação. Com a orientação desse mentor interno, Aerin finalmente forçou os espíritos Dourado e Negro a se curvarem à sua vontade. Ele não era mais o hospedeiro: ele era o condutor principal. A partir desse momento, ele dominou a Arte dos Dragões Gêmeos, transformando a instabilidade em sua maior força.
+O domínio das duas lâminas— a de luz e a de sombra— tornou-se absoluto. Aerin podia agora usar ambas com uma fluidez perfeita, adicionando o poder total de sua Destreza inigualável ao dano de cada golpe, como se fossem uma só arma. O estilo preciso de seu passado e a força bruta de seu presente se fundiram. As novas técnicas refletiam o controle total sobre as entidades dracônicas. Em sua empunhadura reside a autoridade final sobre as duas entidades dracônicas. Como uma ação de pensamento rápido que antecede o ataque, Aerin pode ordenar aos Dragões que demorem a defesa de um alvo em seu campo de visão. Essa imposição da vontade é tão absoluta que seu próximo golpe é garantido, acertando o inimigo incondicionalmente, não importando a armadura, a magia ou a agilidade defensiva que possua. O poder e a mira são garantidos. Esta manifestação de autoridade é, contudo, fisicamente exaustiva. Aerin alcançou o ponto em que comanda a realidade tática. Em um instante de concentração, ele força os Dragões a agirem em uníssono, exigindo que eles dobrem as regras do poder. Aerin pode fundir duas habilidades que foram emanadas no campo de combate arremessando o poder combinado contra um único alvo, transformando um ataque em uma catarata de energia dupla da luz e da escuridão. Esta é a prova final de que as duas lendas agora são apenas ferramentas em suas mãos.
+</p>
+                    </div>
+                </details>
+            </div>
+            </div>
+    </details>
+                                <details>
+                <summary>PERSONALITY TRAITS</summary>
+                <div class="accordion-content">
+                    <div class="traits-grid">
+                        <div class="trait-box">
+                            <span class="trait-label">Traço de Personalidade:</span>
+                            "Apesar da minha origem nobre, eu não estou acima dos outros. O sangue é um só."
+                        </div>
+                        <div class="trait-box">
+                            <span class="trait-label">Ideais (Bom):</span>
+                            "Respeito. O respeito a mim é devido por causa da minha posição, mas todas as pessoas, independentemente da posição merecem ser tratados com dignidade."
+                        </div>
+                        <div class="trait-box">
+                            <span class="trait-label">Laços:</span>
+                            "Eu sou apaixonado pela herdeira de uma família que a minha família despreza."
+                        </div>
+                        <div class="trait-box">
+                            <span class="trait-label">Falhas:</span>
+                            "Pelas minhas palavras e ações, muitas vezes, envergonho minha família."
+                        </div>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <h2>Habilidades e Talentos</h2>
+        <div class="accordion">
+            <details>
+                <summary>1. Magias e Habilidades Psíquicas</summary>
+                <div class="accordion-content">
+                    <ul class="ability-list">
+                        <li>
+                            <span class="ability-title">Mensagem - elfico </span>
+                            <p class="ability-details">Tempo de Conjuração: 1 ação | Alcance: 36 metros | Componentes: V, S, M (um pedaço curto de fio de cobre) | Duração: 1 rodada. Você aponta seu dedo para uma criatura dentro do alcance e sussurra uma mensagem. O alvo (e apenas ele) ouviu a mensagem e pode responder. Pode conjurar através de objetos sólidos, com limites (Silêncio, rocha, metal, chumbo, madeira/terra bloqueiam).</p>
+                        </li>
+                        <li>
+                            <span class="ability-title">Campo Protetor (PSI)</span>
+                            <p class="ability-details">Quando você ou outra criatura a até 30 pés sofre dano, use sua reação para gastar 1 dado de Energia Psiônica, rolar e reduzir o dano pelo número rolado + Modificador de Inteligência (+5).</p>
+                        </li>
+                        <li>
+                            <span class="ability-title">Ataque da Força (PSI)</span>
+                            <p class="ability-details">Uma vez em cada um dos seus turnos, após atingir e causar dano a um alvo a até 30 pés com uma arma, gaste 1 dado de Energia Psiônica, rolando-o e causando Dano de Força igual ao número rolado + Modificador de Inteligência (+5).</p>
+                        </li>
+                        <li>
+                            <span class="ability-title">Movimento da Força (PSI)</span>
+                            <p class="ability-details">Escolhe um objeto solto Grande ou menor ou uma criatura disposta, a até 30 pés, e move-o até 30 pés para um espaço desocupado. Objeto pequeno pode ser movido para/de sua mão. (Limite de uso: 1 por descanso Curto/Longo, a menos que gaste 1 dado de Energia Psiônica).</p>
+                        </li>
+                        <li>
+                            <span class="ability-title">Salto da Força (PSI)</span>
+                            <p class="ability-details">Você ganha uma velocidade de voo igual ao dobro da sua velocidade de caminhada (18m) até o final do turno. (Limite de uso: 1 por descanso Curto/Longo, a menos que gaste 1 dado de Energia Psiônica).</p>
+                        </li>
+                        <li>
+                            <span class="ability-title">Impulso Telecinético (PSI)</span>
+                            <p class="ability-details">Quando você causa dano com seu Ataque Psiônico, force o alvo a fazer um Teste de Resistência de Força contra **CD 16** ($8 + 3 \text{(Prof.)} + 5 \text{(Int.)}$). Se falhar, você pode derrubar ou movê-lo até 10 pés horizontalmente.</p>
+                        </li>
+                    </ul>
+                </div>
+            </details>
+
+            <details>
+                <summary>2. Arte dos Dragões Gêmeos (Jar'Kai)</summary>
+                <div class="accordion-content">
+                    <p>Usos (Total): **3** (Igual ao Bônus de Proficiência). Recupera após Descanso Longo.</p>
+                    <p>Pré-requisitos Adquiridos: Talento "Ambidestro" e Estilo de Luta "Combate com Duas Armas".</p>
+                    <ul class="ability-list">
+                        <li>
+                            <span class="ability-title">Arte dos Dragões Gêmeos (Ação Bônus)</span>
+                            <p class="ability-details">Pode escolher ignorar qualquer defesa de uma criatura em seu campo de visão, acertando-a incondicionalmente com sua ação de ataque. (Gasta 1 Uso).</p>
+                        </li>
+                        <li>
+                            <span class="ability-title">Corte do Equilíbrio (Ação Bônus)</span>
+                            <p class="ability-details">Pode absolver duas habilidades em seu campo de visão (que tenham um único alvo) e jogá-las contra um único alvo. (Gasta 1 Uso).</p>
+                        </li>
+                        <li>
+                            <span class="ability-title">Avanço do Dragão Dourado</span>
+                            <p class="ability-details">Pode escolher ignorar seu limite de movimentação por um turno para ir em direção a um inimigo em seu campo de visão. (Gasta 1 Uso).</p>
+                        </li>
+                        <li>
+                            <span class="ability-title">Decrescente do Dragão Dourado</span>
+                            <p class="ability-details">Pode escolher dar um número igual à sua CA (**19**) de dano. Até seu próximo turno, você estará sem defesa e tomará todos os ataques que lhe forem enviados se eles não forem interceptados. (Gasta 1 Uso).</p>
+                        </li>
+                        <li>
+                            <span class="ability-title">Recuo do Dragão Negro (Reação ao se retirar)</span>
+                            <p class="ability-details">Você pode jogar novamente um dado de acerto ou dano do seu último ataque ao se retirar do combate logo em seguida. (Gasta 1 Uso).</p>
+                        </li>
+                        <li>
+                            <span class="ability-title">Crescente do Dragão Negro (Ação)</span>
+                            <p class="ability-details">Você escolhe um outro aliado para emprestar uma das habilidades da sua arte, por um turno. (Gasta 1 Uso).</p>
+                        </li>
+                    </ul>
+                </div>
+            </details>
+
+            <details>
+                <summary>3. Estilos de Luta e Talentos</summary>
+                <div class="accordion-content">
+                    <ul class="ability-list">
+                        <li>
+                            <span class="ability-title">DUELISMO (Estilo de Luta)</span>
+                            <p class="ability-details">Quando empunha uma arma de ataque corpo-a-corpo em uma mão e nenhuma outra arma, você ganha +2 de bônus nas jogadas de dano com essa arma.</p>
+                        </li>
+                        <li>
+                            <span class="ability-title">COMBATE COM DUAS ARMAS (Estilo de Luta)</span>
+                            <p class="ability-details">Quando engajado em uma luta com duas armas, você pode adicionar o seu modificador de habilidade de dano (Destreza +5 ou Força +6) na jogada de dano de seu segundo ataque.</p>
+                        </li>
+                        <li>
+                            <span class="ability-title">DUELISTA DEFENSIVO (Talento/Feat)</span>
+                            <p class="ability-details">Quando você estiver empunhando uma arma de acuidade com a qual você seja proficiente e outra criatura atingir você com um ataque corpo-a-corpo, você pode usar sua **reação** para adicionar seu bônus de proficiência (**+3**) à sua CA para esse ataque, potencialmente fazendo o ataque errar. (CA Temporária: 19 + 3 = 22).</p>
+                        </li>
+                        <li>
+                            <span class="ability-title">SENTINELA (Talento/Feat)</span>
+                            <p class="ability-details">1. Quando você atinge uma criatura com um ataque de oportunidade, o deslocamento da criatura se torna 0 pelo resto do turno. 2. As criaturas provocam ataques de oportunidade de você mesmo se realizarem a ação de Desengajar antes de saírem do seu alcance. 3. Quando uma criatura a até 1,5 metro de você realizar um ataque contra um alvo diferente de você, você pode usar sua **reação** para realizar um ataque corpo-a-corpo com arma contra a criatura atacante.</p>
+                        </li>
+                        <li>
+                            <span class="ability-title">MOBILIDADE (Talento/Feat)</span>
+                            <p class="ability-details">1. Seu deslocamento aumenta em 3 metros (Total: 9m + 3m = **12m**). 2. Quando você usa a ação de Disparada, mover-se através de terreno difícil não lhe custa qualquer movimento adicional neste turno. 3. Quando você realiza um ataque corpo-a-corpo contra uma criatura, você não provoca ataques de oportunidade para essa criatura pelo resto do turno.</p>
+                        </li>
+                    </ul>
+                </div>
+            </details>
+        </div>
+    </div>
+
+    <script>
+        // Função para alternar o tema
+        function toggleDarkMode() {
+            const body = document.body;
+            body.classList.toggle('dark-mode');
+
+            // Salva a preferência no localStorage
+            const isDarkMode = body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDarkMode);
+            
+            // Altera o ícone do botão
+            document.getElementById('darkModeToggle').textContent = isDarkMode ? '☀️' : '🌙';
+        }
+
+        // Função para carregar o tema preferido ao abrir a página
+        function loadDarkModePreference() {
+            // Verifica se a preferência está salva como 'true'
+            const isDarkModePreferred = localStorage.getItem('darkMode') === 'true';
+            const body = document.body;
+            const toggleButton = document.getElementById('darkModeToggle');
+
+            if (isDarkModePreferred) {
+                body.classList.add('dark-mode');
+                toggleButton.textContent = '☀️'; // Símbolo de sol
+            } else {
+                toggleButton.textContent = '🌙'; // Símbolo de lua
+            }
+        }
+
+        // 1. Carrega a preferência assim que o script é executado
+        loadDarkModePreference();
+
+        // 2. Adiciona o listener de evento ao botão
+        document.getElementById('darkModeToggle').addEventListener('click', toggleDarkMode);
+    </script>
+</body>
+</html>
